@@ -323,6 +323,25 @@ def hearth():
     return buf
 
 
+def kiln():
+    """The cave. Slow, low and spare, with more silence than tune."""
+    bpm = 84
+
+    lead = (
+        "r:2 e4:2 | g4:1 f#4:1 e4:2 | r:2 b4:2 | a4:1 g4:1 f#4:2 "
+        "r:2 e4:2 | c5:1 b4:1 g4:2  | a4:2 f#4:2 | e4:4 "
+    )
+    bass = (
+        "e2:1 r:1 e2:1 r:1 | c2:1 r:1 c2:1 r:1 | e2:1 r:1 e2:1 r:1 | d2:1 r:1 b1:1 r:1 "
+        "e2:1 r:1 e2:1 r:1 | c2:1 r:1 c2:1 r:1 | d2:1 r:1 b1:1 r:1 | e2:1 r:1 e2:1 r:1 "
+    )
+    buf = buffer_for([lead, bass], bpm)
+
+    render(buf, lead, bpm, pulse(0.125), 0.22, env="swell")
+    render(buf, bass, bpm, triangle, 0.46, env="decay", gap=0.05)
+    return buf
+
+
 def market():
     """The store. C major, short, brisk, and slightly too cheerful - shop music is meant to move you along."""
     bpm = 126
@@ -445,6 +464,7 @@ TRACKS = {
     "valeroad": valeroad,
     "hearth": hearth,
     "market": market,
+    "kiln": kiln,
     "battle": battle,
     "victory": victory,
     "confirm": confirm,

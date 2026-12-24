@@ -53,5 +53,16 @@
     "coin": 22,
     "frame": 4,
     "maxGroup": 1
+  },
+  "kiln-mother": {
+    "name": "Kiln-Mother",
+    "health": 150,
+    "attack": 17,
+    "defense": 5,
+    "agility": 8,
+    "experience": 60,
+    "coin": 90,
+    "frame": 5,
+    "maxGroup": 1
   }
 }

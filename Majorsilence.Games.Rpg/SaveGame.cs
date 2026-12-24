@@ -46,6 +46,9 @@ public class SaveGame
 
     public List<SavedMember> Members { get; set; } = new();
 
+    /// <summary>Things that stay done: chests emptied, bosses beaten.</summary>
+    public List<string> Flags { get; set; } = new();
+
     public DateTimeOffset UpdatedUtc { get; set; } = DateTimeOffset.MinValue;
 
     /// <summary>

@@ -50,6 +50,9 @@
         <None Include="$(MSBuildProjectDirectory)/../Majorsilence.Games.Rpg/assets/*.json" Link="assets/%(Filename)%(Extension)">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <None Include="$(MSBuildProjectDirectory)/../Majorsilence.Games.Rpg/assets/levels/*.json" Link="assets/rpg-levels/%(Filename)%(Extension)">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
     <ItemGroup>

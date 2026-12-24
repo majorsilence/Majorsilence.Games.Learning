@@ -1,0 +1,156 @@
+{
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "perspective": "topdown",
+  "tilesetPath": "assets/artwork/rpg/tileset.png",
+  "musicPath": "assets/audio/rpg/kiln.wav",
+  "encounterRate": 0.05,
+  "encounters": [
+    "ash-wraith",
+    "slagling",
+    "ridge-bandit",
+    "cinder-crow"
+  ],
+  "tileFrames": {
+    "grass": 0,
+    "tree": 1,
+    "water": 2,
+    "sand": 3,
+    "mountain": 4,
+    "road": 5,
+    "wall": 6,
+    "roof": 7,
+    "door": 8,
+    "floor": 9,
+    "counter": 10,
+    "chest": 24,
+    "sign": 12,
+    "bridge": 13,
+    "flowers": 14,
+    "cave": 15,
+    "bedHead": 16,
+    "bedFoot": 17,
+    "chestOpen": 25,
+    "stairsUp": 18,
+    "stairsDown": 19,
+    "caveFloor": 21,
+    "caveWall": 22,
+    "kilnMother": 23
+  },
+  "legend": {
+    "#": "caveWall",
+    ".": "caveFloor",
+    "<": "stairsUp",
+    ">": "stairsDown",
+    "X": "chest",
+    "K": "kilnMother",
+    "~": "water"
+  },
+  "solid": [
+    "caveWall",
+    "chest",
+    "kilnMother",
+    "water"
+  ],
+  "tiles": [
+    "################################",
+    "############.......X############",
+    "############........############",
+    "############........############",
+    "############........############",
+    "################.###############",
+    "################K###############",
+    "################.###############",
+    "################.###############",
+    "############........############",
+    "############........############",
+    "############........############",
+    "############........############",
+    "###X......##........##......X###",
+    "###.......##.##.###.##.......###",
+    "###..........##.###..........###",
+    "###.......#####.######.......###",
+    "###.......#####.######.......###",
+    "######.########.#########.######",
+    "######.######......######.######",
+    "######....................######",
+    "#############......#############",
+    "#############..<...#############",
+    "################################"
+  ],
+  "entities": [
+    {
+      "type": "playerStart",
+      "column": 15,
+      "row": 21
+    },
+    {
+      "type": "spawnPoint",
+      "column": 15,
+      "row": 21,
+      "properties": {
+        "name": "fromAbove"
+      }
+    },
+    {
+      "type": "door",
+      "column": 15,
+      "row": 22,
+      "properties": {
+        "target": "assets/levels/kiln-2.json",
+        "spawn": "fromBelow"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 3,
+      "row": 13,
+      "properties": {
+        "item": "cordial",
+        "count": "1"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 28,
+      "row": 13,
+      "properties": {
+        "item": "salve",
+        "count": "3"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 19,
+      "row": 1,
+      "properties": {
+        "item": "waking-salt",
+        "count": "1",
+        "coin": "150"
+      }
+    },
+    {
+      "type": "boss",
+      "column": 16,
+      "row": 6,
+      "properties": {
+        "name": "The Kiln-Mother",
+        "flag": "slain:kiln-mother",
+        "monsters": "kiln-mother",
+        "says": "Something fills the passage, breathing slow. Each breath out is a fall of warm grey ash. Behind it, a lantern is still burning.",
+        "floor": "caveFloor"
+      }
+    },
+    {
+      "type": "npc",
+      "column": 15,
+      "row": 2,
+      "properties": {
+        "name": "Tobin",
+        "look": "2",
+        "facing": "1",
+        "says": "I've been rationing this lantern for days. Is it gone? Is the way really clear?|Tell Bea I'm right behind you. Slowly, mind. My legs have forgotten how."
+      }
+    }
+  ]
+}

@@ -153,7 +153,9 @@
         "name": "Old Ferran",
         "look": "1",
         "facing": "1",
-        "says": "Sixty years I've swept this square. The mountains east were quiet for fifty-nine of them.|Ash falls on the eastern ridge now. Not from any fire I can find. Somebody ought to walk up there and look."
+        "says": "Sixty years I've swept this square. The mountains east were quiet for fifty-nine of them.|Ash falls on the eastern ridge now. Not from any fire I can find. Somebody ought to walk up there and look.",
+        "after": "slain:kiln-mother",
+        "saysAfter": "No ash on my step this morning. First time since spring. I hardly know what to do with the broom."
       }
     },
     {
@@ -164,7 +166,9 @@
         "name": "Bea",
         "look": "2",
         "facing": "0",
-        "says": "The store's up the north road, past the well. Say I sent you and it'll cost you exactly the same.|My brother went east with a lantern and good boots. That was eleven days ago. I'd count that a long errand."
+        "says": "The store's up the north road, past the well. Say I sent you and it'll cost you exactly the same.|My brother went east with a lantern and good boots. That was eleven days ago. I'd count that a long errand.",
+        "after": "slain:kiln-mother",
+        "saysAfter": "Tobin's home! He's eaten everything in the house and he's asleep on the floor. Thank you. Thank you."
       }
     }
   ]

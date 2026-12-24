@@ -1,0 +1,149 @@
+{
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "perspective": "topdown",
+  "tilesetPath": "assets/artwork/rpg/tileset.png",
+  "musicPath": "assets/audio/rpg/kiln.wav",
+  "encounterRate": 0.05,
+  "encounters": [
+    "cinder-crow",
+    "cinder-crow",
+    "ash-wolf",
+    "ash-wolf",
+    "slagling"
+  ],
+  "tileFrames": {
+    "grass": 0,
+    "tree": 1,
+    "water": 2,
+    "sand": 3,
+    "mountain": 4,
+    "road": 5,
+    "wall": 6,
+    "roof": 7,
+    "door": 8,
+    "floor": 9,
+    "counter": 10,
+    "chest": 24,
+    "sign": 12,
+    "bridge": 13,
+    "flowers": 14,
+    "cave": 15,
+    "bedHead": 16,
+    "bedFoot": 17,
+    "chestOpen": 25,
+    "stairsUp": 18,
+    "stairsDown": 19,
+    "caveFloor": 21,
+    "caveWall": 22,
+    "kilnMother": 23
+  },
+  "legend": {
+    "#": "caveWall",
+    ".": "caveFloor",
+    "<": "stairsUp",
+    ">": "stairsDown",
+    "X": "chest",
+    "K": "kilnMother",
+    "~": "water"
+  },
+  "solid": [
+    "caveWall",
+    "chest",
+    "kilnMother",
+    "water"
+  ],
+  "tiles": [
+    "##################################",
+    "##################################",
+    "##########X....###################",
+    "##########.....########........###",
+    "##########.....########......>.###",
+    "############.#########.........###",
+    "############.#########.........###",
+    "############.#########.........###",
+    "###X......##.#########.........###",
+    "###.......##.##......#.####.######",
+    "###..................#.####.######",
+    "###.......#####........####.######",
+    "###.......#####......######.######",
+    "#####.#####################.######",
+    "#####.#####################.######",
+    "#####.#######..................###",
+    "#####.#######.##########.......###",
+    "#####.#####.....########.......###",
+    "##......###.....########.......###",
+    "##..............########......X###",
+    "##......###.....##################",
+    "##.<....##########################",
+    "##################################",
+    "##################################"
+  ],
+  "entities": [
+    {
+      "type": "playerStart",
+      "column": 4,
+      "row": 21
+    },
+    {
+      "type": "spawnPoint",
+      "column": 4,
+      "row": 21,
+      "properties": {
+        "name": "fromVale"
+      }
+    },
+    {
+      "type": "door",
+      "column": 3,
+      "row": 21,
+      "properties": {
+        "target": "assets/levels/valeroad.json",
+        "spawn": "fromKiln"
+      }
+    },
+    {
+      "type": "spawnPoint",
+      "column": 28,
+      "row": 4,
+      "properties": {
+        "name": "fromBelow"
+      }
+    },
+    {
+      "type": "door",
+      "column": 29,
+      "row": 4,
+      "properties": {
+        "target": "assets/levels/kiln-2.json",
+        "spawn": "fromAbove"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 30,
+      "row": 19,
+      "properties": {
+        "item": "salve",
+        "count": "2"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 10,
+      "row": 2,
+      "properties": {
+        "coin": "45"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 3,
+      "row": 8,
+      "properties": {
+        "item": "tonic",
+        "count": "1"
+      }
+    }
+  ]
+}

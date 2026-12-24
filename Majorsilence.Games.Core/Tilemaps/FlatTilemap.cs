@@ -18,6 +18,7 @@ public class FlatTilemap : GameObject
     private readonly int _tileWidth;
     private readonly int _tileHeight;
     private readonly int[,] _elevations;
+    private readonly bool _raised;
 
     public FlatTilemap(int[,] tiles, SpriteSheet tileset, int tileWidth, int tileHeight, int[,]? elevations = null)
     {
@@ -26,6 +27,7 @@ public class FlatTilemap : GameObject
         _tileWidth = tileWidth;
         _tileHeight = tileHeight;
         _elevations = elevations ?? new int[tiles.GetLength(0), tiles.GetLength(1)];
+        _raised = elevations is not null;
     }
 
     /// <summary>World pixel size of the whole grid - handy for camera bounds clamping.</summary>
@@ -56,14 +58,35 @@ public class FlatTilemap : GameObject
         return _elevations[row, column];
     }
 
+    /// <summary>
+    /// The first and last tile index along one axis that overlaps the screen,
+    /// given where tile 0 lands on it. Last is below first when none do.
+    /// </summary>
+    public static (int First, int Last) VisibleRange(int origin, int viewport, int tileSize, int count)
+    {
+        if (viewport <= 0) return (0, count - 1);
+        var first = Math.Max(0, (int)Math.Floor(-origin / (double)tileSize));
+        var last = Math.Min(count - 1, (int)Math.Floor((viewport - 1 - origin) / (double)tileSize));
+        return (first, last);
+    }
+
     public override void Render(Camera camera)
     {
         var rows = _tiles.GetLength(0);
         var columns = _tiles.GetLength(1);
 
-        for (var row = 0; row < rows; row++)
+        // Draw only what the camera can see, so a large map costs no more per
+        // frame than a small one. A camera with no viewport set draws it all.
+        var (originX, originY) = camera.WorldToScreen(X, Y);
+        var (firstColumn, lastColumn) = VisibleRange(originX, camera.ViewportWidth, _tileWidth, columns);
+        var (firstRow, lastRow) = VisibleRange(originY, camera.ViewportHeight, _tileHeight, rows);
+        // Raised tiles can hang into view from below, so elevated maps are not
+        // culled vertically.
+        if (_raised) (firstRow, lastRow) = (0, rows - 1);
+
+        for (var row = firstRow; row <= lastRow; row++)
         {
-            for (var column = 0; column < columns; column++)
+            for (var column = firstColumn; column <= lastColumn; column++)
             {
                 var tileIndex = _tiles[row, column];
                 if (tileIndex < 0) continue;

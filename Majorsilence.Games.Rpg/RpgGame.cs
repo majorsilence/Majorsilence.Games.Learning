@@ -65,6 +65,19 @@ public class RpgGame : IDisposable
     private float _doorCooldown;
     private Folk? _talkingTo;
 
+    /// <summary>What to do once the dialogue window is read through - open a counter, start a boss fight. Cancel drops it.</summary>
+    private Action? _afterDialogue;
+
+    /// <summary>Things that stay done across maps and saves: chests emptied, bosses beaten.</summary>
+    private readonly HashSet<string> _flags = new();
+
+    private readonly List<Chest> _chests = new();
+    private readonly List<Boss> _bosses = new();
+    private readonly Dictionary<(int Column, int Row), string> _signs = new();
+
+    /// <summary>The boss being fought right now, or null for an ordinary fight.</summary>
+    private Boss? _fighting;
+
     /// <summary>What this map can throw at you, and how often - both from the level file.</summary>
     private List<string> _encounterTable = new();
     private float _encounterRate;
@@ -154,6 +167,10 @@ public class RpgGame : IDisposable
 
     private record Door(int Column, int Row, string Target, string Spawn);
 
+    private record Chest(int Column, int Row, string Item, int Count, int Coin);
+
+    private record Boss(int Column, int Row, string Flag, string[] Monsters, string Name, string Says, string FloorTile);
+
     /// <summary>
     /// A townsperson: where they stand, what they say, and how far through it
     /// they are. The line index lives per person, so walking away mid-story and
@@ -190,7 +207,11 @@ public class RpgGame : IDisposable
         _folk.Clear();
         _spawns.Clear();
         _occupied.Clear();
+        _chests.Clear();
+        _bosses.Clear();
+        _signs.Clear();
         GameObjects.Clear();
+        _afterDialogue = null;
         Dialogue.Close();
         ShopScreen.Shop = null;
         _talkingTo = null;
@@ -208,6 +229,7 @@ public class RpgGame : IDisposable
         GameObjects.Add(_tilemap);
 
         BuildEntities();
+        ShowWhatIsAlreadyDone();
 
         Hero.Body = new TopDownBody
         {
@@ -268,18 +290,45 @@ public class RpgGame : IDisposable
                     if (name != "") _spawns[name] = (entity.Column, entity.Row);
                     break;
 
+                case "chest":
+                    _chests.Add(new Chest(entity.Column, entity.Row,
+                        entity.Properties.GetValueOrDefault("item", ""),
+                        int.TryParse(entity.Properties.GetValueOrDefault("count", "1"), out var count) ? count : 1,
+                        int.TryParse(entity.Properties.GetValueOrDefault("coin", "0"), out var coin) ? coin : 0));
+                    break;
+
+                case "boss":
+                    _bosses.Add(new Boss(entity.Column, entity.Row,
+                        entity.Properties.GetValueOrDefault("flag", ""),
+                        entity.Properties.GetValueOrDefault("monsters", "")
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+                        entity.Properties.GetValueOrDefault("name", ""),
+                        entity.Properties.GetValueOrDefault("says", "..."),
+                        entity.Properties.GetValueOrDefault("floor", "caveFloor")));
+                    break;
+
+                case "sign":
+                    _signs[(entity.Column, entity.Row)] = entity.Properties.GetValueOrDefault("says", "...");
+                    break;
+
                 case "npc":
                     var sheet = GetSheet("assets/artwork/rpg/folk.png");
                     // Each townsperson is an 8-frame block in the shared sheet.
                     var look = int.TryParse(entity.Properties.GetValueOrDefault("look", "0"), out var l) ? l : 0;
                     var walker = new Walker(sheet, look * 8) { ZIndex = 1 };
                     walker.SnapTo(entity.Column * _level.TileWidth, entity.Row * _level.TileHeight);
+                    // Some people have different things to say once something
+                    // has happened: "after" names the flag, "saysAfter" the lines.
+                    var done = _flags.Contains(entity.Properties.GetValueOrDefault("after", ""));
+                    var says = done && entity.Properties.TryGetValue("saysAfter", out var later)
+                        ? later
+                        : entity.Properties.GetValueOrDefault("says", "");
                     walker.FaceTowards(0, int.TryParse(entity.Properties.GetValueOrDefault("facing", "1"), out var f) ? f : 1);
                     _folk.Add(new Folk
                     {
                         Walker = walker,
                         Name = entity.Properties.GetValueOrDefault("name", ""),
-                        Lines = entity.Properties.GetValueOrDefault("says", "...").Split('|'),
+                        Lines = says.Split('|', StringSplitOptions.RemoveEmptyEntries),
                         Column = entity.Column,
                         Row = entity.Row,
                         Sells = entity.Properties.GetValueOrDefault("sells", "")
@@ -297,6 +346,26 @@ public class RpgGame : IDisposable
                     break;
             }
         }
+    }
+
+    private string ChestFlag(Chest chest) => $"chest:{MapName}:{chest.Column},{chest.Row}";
+
+    /// <summary>A map is rebuilt from its file, so anything already opened or beaten has to be shown that way again.</summary>
+    private void ShowWhatIsAlreadyDone()
+    {
+        foreach (var chest in _chests.Where(c => _flags.Contains(ChestFlag(c))))
+            ChangeTile(chest.Column, chest.Row, "chestOpen");
+
+        foreach (var boss in _bosses.Where(b => _flags.Contains(b.Flag)))
+            ChangeTile(boss.Column, boss.Row, boss.FloorTile);
+        _bosses.RemoveAll(b => _flags.Contains(b.Flag));
+    }
+
+    /// <summary>Swaps one tile on the loaded map, both what is drawn and what it collides as.</summary>
+    private void ChangeTile(int column, int row, string tileType)
+    {
+        _tileTypes[row, column] = tileType;
+        _tilemap.SetTile(column, row, _level.TileFrames[tileType]);
     }
 
     public bool IsSolid(int column, int row)
@@ -335,20 +404,27 @@ public class RpgGame : IDisposable
             if (InputActions.IsJustPressed(InputAction.Confirm))
             {
                 _confirmSound?.Play();
-                if (!Dialogue.Advance()) _talkingTo = null;
+                if (!Dialogue.Advance())
+                {
+                    _talkingTo = null;
+                    var next = _afterDialogue;
+                    _afterDialogue = null;
+                    next?.Invoke();
+                }
             }
             if (InputActions.IsJustPressed(InputAction.Cancel))
             {
                 _cancelSound?.Play();
                 Dialogue.Close();
                 _talkingTo = null;
+                _afterDialogue = null;
             }
             return;
         }
 
         ReadWalkInput();
 
-        if (InputActions.IsJustPressed(InputAction.Confirm)) TryTalk();
+        if (InputActions.IsJustPressed(InputAction.Confirm)) TryInteract();
     }
 
     /// <summary>
@@ -469,12 +545,12 @@ public class RpgGame : IDisposable
     }
 
     /// <summary>
-    /// Talks to whoever the hero is facing. Direction-based rather than
-    /// proximity-based: standing between two people and pressing Confirm should
-    /// address the one you turned toward, not whichever the list happens to hold
-    /// first.
+    /// Talks to, opens or confronts whatever the hero is facing. Direction-based
+    /// rather than proximity-based: standing between two people and pressing
+    /// Confirm should address the one you turned toward, not whichever the list
+    /// happens to hold first.
     /// </summary>
-    private void TryTalk()
+    private void TryInteract()
     {
         if (Hero.Body is null) return;
 
@@ -489,32 +565,108 @@ public class RpgGame : IDisposable
 
         for (var step = 1; step <= TalkReachTiles; step++)
         {
-            var targetColumn = column + stepX * step;
-            var targetRow = row + stepY * step;
+            var target = (Column: column + stepX * step, Row: row + stepY * step);
 
-            var folk = _folk.FirstOrDefault(f => f.Column == targetColumn && f.Row == targetRow);
+            var folk = _folk.FirstOrDefault(f => f.Column == target.Column && f.Row == target.Row);
             if (folk is not null)
             {
                 Hero.FaceTowards(stepX, stepY);
                 folk.Walker.FaceTowards(-stepX, -stepY);
                 _confirmSound?.Play();
-
-                if (folk.Trades)
-                {
-                    OpenShop(folk);
-                    return;
-                }
-
-                _talkingTo = folk;
-                Dialogue.Show(folk.Name, folk.Lines[folk.NextLine]);
-                folk.NextLine = (folk.NextLine + 1) % folk.Lines.Length;
+                Talk(folk);
                 return;
             }
 
+            // Chests, bosses and signs are touched, not shouted at.
+            if (step == 1 && TryUse(target.Column, target.Row)) return;
+
             // Nobody there - reach further only if what's in the way is
             // something to lean over.
-            if (!IsSolid(targetColumn, targetRow)) return;
+            if (!IsSolid(target.Column, target.Row)) return;
         }
+    }
+
+    private void Talk(Folk folk)
+    {
+        // A trader says their piece first, each line once, and after that the
+        // counter opens straight away.
+        if (folk.Trades && folk.NextLine >= folk.Lines.Length)
+        {
+            OpenShop(folk);
+            return;
+        }
+
+        if (folk.Lines.Length == 0) return;
+
+        _talkingTo = folk;
+        Dialogue.Show(folk.Name, folk.Lines[folk.NextLine]);
+        if (folk.Trades)
+        {
+            folk.NextLine++;
+            _afterDialogue = () => OpenShop(folk);
+        }
+        else
+        {
+            folk.NextLine = (folk.NextLine + 1) % folk.Lines.Length;
+        }
+    }
+
+    private bool TryUse(int column, int row)
+    {
+        var chest = _chests.FirstOrDefault(c => c.Column == column && c.Row == row);
+        if (chest is not null)
+        {
+            _confirmSound?.Play();
+            OpenChest(chest);
+            return true;
+        }
+
+        var boss = _bosses.FirstOrDefault(b => b.Column == column && b.Row == row);
+        if (boss is not null)
+        {
+            _confirmSound?.Play();
+            Dialogue.Show(boss.Name, boss.Says);
+            _afterDialogue = () =>
+            {
+                _fighting = boss;
+                StartBattle(boss.Monsters.Select(key => _monsterBook[key].Spawn()).ToList(), canRun: false);
+            };
+            return true;
+        }
+
+        if (_signs.TryGetValue((column, row), out var text))
+        {
+            _confirmSound?.Play();
+            Dialogue.Show("", text);
+            return true;
+        }
+
+        return false;
+    }
+
+    private void OpenChest(Chest chest)
+    {
+        if (!_flags.Add(ChestFlag(chest)))
+        {
+            Dialogue.Show("", "The chest is empty.");
+            return;
+        }
+
+        var found = new List<string>();
+        if (chest.Item != "" && _itemBook.Contains(chest.Item))
+        {
+            Roster.Bag.Add(chest.Item, chest.Count);
+            found.Add($"{chest.Count} {_itemBook[chest.Item].Name}");
+        }
+
+        if (chest.Coin > 0)
+        {
+            Roster.Bag.EarnCoin(chest.Coin);
+            found.Add($"{chest.Coin} coin");
+        }
+
+        ChangeTile(chest.Column, chest.Row, "chestOpen");
+        Dialogue.Show("", found.Count == 0 ? "The chest is empty." : $"Inside: {string.Join(" and ", found)}.");
     }
 
     /// <summary>
@@ -542,7 +694,7 @@ public class RpgGame : IDisposable
         StartBattle(monsterKeys.Select(key => _monsterBook[key].Spawn()).ToList());
 
     /// <summary>Drops the hero into a fight with the given group.</summary>
-    public void StartBattle(List<Combatant> monsters)
+    public void StartBattle(List<Combatant> monsters, bool canRun = true)
     {
         if (monsters.Count == 0) return;
 
@@ -552,13 +704,21 @@ public class RpgGame : IDisposable
         Hero.DirectionY = 0;
 
         _victoryPlayed = false;
-        BattleScreen.Battle = new Battle(Roster, monsters, _spellBook, _itemBook, _random);
+        BattleScreen.Battle = new Battle(Roster, monsters, _spellBook, _itemBook, _random, canRun);
         Music.Play(BattleMusicPath);
     }
 
     private void EndBattle(Battle battle)
     {
         BattleScreen.Battle = null;
+        var boss = _fighting;
+        _fighting = null;
+
+        if (battle.Outcome == BattleOutcome.Victory && boss is not null)
+        {
+            _flags.Add(boss.Flag);
+            ShowWhatIsAlreadyDone();
+        }
 
         if (battle.Outcome == BattleOutcome.Defeat)
         {
@@ -585,6 +745,7 @@ public class RpgGame : IDisposable
             MapPath = MapPath,
             Column = column,
             Row = row,
+            Flags = _flags.ToList(),
             Experience = Roster.Experience,
             Coin = Roster.Bag.Coin,
             Bag = Roster.Bag.Keys.ToDictionary(key => key, Roster.Bag.CountOf),
@@ -619,6 +780,9 @@ public class RpgGame : IDisposable
         {
             if (_itemBook.Contains(key)) Roster.Bag.Add(key, count);
         }
+
+        _flags.Clear();
+        _flags.UnionWith(save.Flags);
 
         LoadMap(save.MapPath);
         Hero.SnapTo(save.Column * _level.TileWidth, save.Row * _level.TileHeight);

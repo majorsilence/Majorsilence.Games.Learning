@@ -76,8 +76,10 @@ public class Battle
     /// <summary>An order given, waiting for its place in the turn order. A null Actor marks a monster's turn, decided when it comes round.</summary>
     private record PlannedAction(Combatant Actor, BattleCommand Command, Spell? Spell, Item? Item, Combatant? Target);
 
-    public Battle(Party party, IEnumerable<Combatant> monsters, SpellBook spells, ItemBook items, Random random)
+    public Battle(Party party, IEnumerable<Combatant> monsters, SpellBook spells, ItemBook items, Random random,
+        bool canRun = true)
     {
+        CanRun = canRun;
         _party = party;
         _monsters = monsters.ToList();
         _spells = spells;
@@ -94,6 +96,9 @@ public class Battle
         // button press, which would otherwise open the fight on a blank panel.
         NextMessage();
     }
+
+    /// <summary>False for a fight there is no walking away from - a boss.</summary>
+    public bool CanRun { get; }
 
     public IReadOnlyList<Combatant> Party => _party.Members;
     public IReadOnlyList<Combatant> Monsters => _monsters;
@@ -344,7 +349,7 @@ public class Battle
         var commands = new List<BattleCommand> { BattleCommand.Fight };
         if (Planning is { CanCast: true }) commands.Add(BattleCommand.Magic);
         if (Bag.Any) commands.Add(BattleCommand.Item);
-        commands.Add(BattleCommand.Run);
+        if (CanRun) commands.Add(BattleCommand.Run);
         Commands = commands;
         CommandIndex = Math.Clamp(CommandIndex, 0, commands.Count - 1);
     }

@@ -18,6 +18,9 @@ Tileset frame order (referenced by level JSON tileFrames maps):
    8 door      9 floor    10 counter  11 chest
   12 sign     13 bridge   14 flowers  15 cave
   16 bedHead  17 bedFoot
+  18 stairsUp 19 stairsDown  20 chestOpen
+  21 caveFloor 22 caveWall   23 kilnMother
+  24 caveChest 25 caveChestOpen
 
 A bed is two tiles stacked, head above foot - the shape inn rooms are built
 from, and too tall to read in a single 16x16 frame.
@@ -57,6 +60,16 @@ GOLD = (232, 192, 72)
 GOLD_D = (168, 128, 32)
 DARK = (24, 20, 32)
 WHITE = (240, 240, 232)
+ASH = (150, 146, 140)
+ASH_D = (96, 94, 92)
+ASH_L = (198, 194, 188)
+EMBER = (240, 128, 48)
+EMBER_L = (252, 208, 96)
+SOOT = (44, 40, 48)
+SOOT_L = (78, 72, 84)
+SLAG = (72, 60, 60)
+CLOAK = (72, 64, 96)
+CLOAK_D = (44, 38, 64)
 SKIN = (232, 176, 128)
 HAIR = (96, 56, 32)
 
@@ -73,7 +86,7 @@ def speckle(draw, x0, colour, points):
 
 
 def build_tileset(path):
-    img = Image.new("RGBA", (TILE * 18, TILE), (0, 0, 0, 0))
+    img = Image.new("RGBA", (TILE * 26, TILE), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
     # 0 grass - flat base with a few blades so large fields aren't dead flat
@@ -193,6 +206,52 @@ def build_tileset(path):
     d.line([x + 3, 5, x + 12, 5], fill=ROOF_D)
     d.rectangle([x + 2, 12, x + 13, 13], fill=WOOD_D)
 
+    # 18 stairs up - pale steps climbing toward the light (walkable)
+    x = frame(d, 18, SOOT)
+    for i in range(4):
+        d.rectangle([x + 2 + i, 12 - i * 3, x + 13 - i, 14 - i * 3], fill=ROCK_L if i > 1 else ROCK)
+
+    # 19 stairs down - a dark well with steps dropping into it (walkable)
+    x = frame(d, 19, SOOT)
+    d.rectangle([x + 1, 1, x + 14, 14], fill=DARK, outline=ROCK)
+    for i in range(3):
+        d.line([x + 3 + i, 3 + i * 3, x + 12 - i, 3 + i * 3], fill=ROCK if i else ROCK_L)
+
+    # 20 chest, opened and empty (solid)
+    x = frame(d, 20, FLOOR)
+    d.rectangle([x + 2, 2, x + 13, 6], fill=WOOD_D)
+    d.rectangle([x + 2, 8, x + 13, 13], fill=WOOD)
+    d.rectangle([x + 3, 8, x + 12, 10], fill=DARK)
+    d.rectangle([x + 7, 11, x + 8, 12], fill=GOLD_D)
+
+    # 21 cave floor
+    x = frame(d, 21, SOOT)
+    speckle(d, x, SOOT_L, [(3, 4), (4, 4), (11, 8), (6, 12), (13, 13), (9, 2)])
+
+    # 22 cave wall - rounded boulders (solid)
+    x = frame(d, 22, ROCK_D)
+    for box in ((0, 0, 8, 7), (8, 2, 15, 10), (1, 8, 9, 15), (9, 11, 15, 15)):
+        d.ellipse([x + box[0], box[1], x + box[2], box[3]], fill=ROCK, outline=DARK)
+    speckle(d, x, ROCK_L, [(3, 2), (11, 4), (4, 10)])
+
+    # 23 the Kiln-Mother, squatting in a passage (solid until beaten)
+    x = frame(d, 23, SOOT)
+    d.ellipse([x + 1, 3, x + 14, 15], fill=SLAG)
+    d.polygon([(x + 2, 6), (x + 4, 0), (x + 6, 5)], fill=ASH_D)
+    d.polygon([(x + 13, 6), (x + 11, 0), (x + 9, 5)], fill=ASH_D)
+    d.rectangle([x + 4, 6, x + 5, 7], fill=EMBER_L)
+    d.rectangle([x + 10, 6, x + 11, 7], fill=EMBER_L)
+    d.polygon([(x + 4, 10), (x + 11, 10), (x + 8, 14)], fill=EMBER)
+
+    # 24/25 the same chests, standing on cave floor instead of boards
+    for index, source in ((24, 11), (25, 20)):
+        chest = img.crop((source * TILE, 0, (source + 1) * TILE, TILE))
+        for px in range(TILE):
+            for py in range(TILE):
+                if chest.getpixel((px, py))[:3] == FLOOR:
+                    chest.putpixel((px, py), SOOT + (255,))
+        img.paste(chest, (index * TILE, 0))
+
     img.save(path)
     return path
 
@@ -265,18 +324,6 @@ def build_folk(path, palettes):
 # the "frame" field in assets/monsters.json.
 
 MONSTER = 32
-
-ASH = (150, 146, 140)
-ASH_D = (96, 94, 92)
-ASH_L = (198, 194, 188)
-EMBER = (240, 128, 48)
-EMBER_L = (252, 208, 96)
-SOOT = (44, 40, 48)
-SOOT_L = (78, 72, 84)
-SLAG = (72, 60, 60)
-CLOAK = (72, 64, 96)
-CLOAK_D = (44, 38, 64)
-
 
 def ash_wolf(d, x):
     """0 - lean grey hunter, ember where the eye should be."""
@@ -353,7 +400,22 @@ def ash_wraith(d, x):
         d.line([(x + i, y + 29), (x + i, y + 29 - (i % 4))], fill=ASH_D)
 
 
-MONSTERS = (ash_wolf, cinder_crow, slagling, ridge_bandit, ash_wraith)
+def kiln_mother(d, x):
+    """5 - what has been breathing ash out of the cave by the dunes."""
+    d.ellipse([x + 2, 8, x + 29, 31], fill=SLAG)
+    d.polygon([(x + 4, 14), (x + 6, 0), (x + 12, 10)], fill=ASH_D)     # horns
+    d.polygon([(x + 27, 14), (x + 25, 0), (x + 19, 10)], fill=ASH_D)
+    d.ellipse([x + 9, 7, x + 22, 19], fill=SOOT_L)                     # head
+    d.rectangle([x + 11, 11, x + 13, 12], fill=EMBER_L)
+    d.rectangle([x + 18, 11, x + 20, 12], fill=EMBER_L)
+    d.ellipse([x + 9, 20, x + 22, 29], fill=DARK)                      # furnace belly
+    d.polygon([(x + 11, 28), (x + 13, 22), (x + 15, 26), (x + 17, 21), (x + 20, 28)], fill=EMBER)
+    d.line([(x + 14, 27), (x + 16, 24)], fill=EMBER_L)
+    for a, b, c, e in ((5, 18, 9, 23), (26, 17, 22, 22)):
+        d.line([(x + a, b), (x + c, e)], fill=EMBER)
+
+
+MONSTERS = (ash_wolf, cinder_crow, slagling, ridge_bandit, ash_wraith, kiln_mother)
 
 
 def build_monsters(path):

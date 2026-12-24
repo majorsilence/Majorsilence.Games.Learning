@@ -29,6 +29,17 @@ const string FontPath = "assets/fonts/Gidole-Regular.ttf";
 // vertical field of view of the console this style comes from.
 const int TargetViewShortSide = 240;
 
+// Assets are named relative to the program, not to wherever it was started
+// from (`dotnet run` starts in the project folder, which has no fonts). Paths
+// given by the person running it are pinned down first.
+foreach (var name in new[] { "RPG_SCREENSHOT", "RPG_SAVE_DIR" })
+{
+    if (Environment.GetEnvironmentVariable(name) is { Length: > 0 } given)
+        Environment.SetEnvironmentVariable(name, Path.GetFullPath(given));
+}
+
+Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
 using var window = new Window("Vale of Ash", 640, 480, highPixelDensity: true);
 using var renderer = new Renderer(window);
 

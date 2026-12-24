@@ -33,7 +33,8 @@
     "flowers": 14,
     "cave": 15,
     "bedHead": 16,
-    "bedFoot": 17
+    "bedFoot": 17,
+    "chestOpen": 20
   },
   "legend": {
     ".": "grass",
@@ -68,25 +69,50 @@
     "bedFoot"
   ],
   "tiles": [
-    "TTTTTTTTTTT..TTTTTTTTTTTTTTTTTTTT",
-    "TT^^^^....T..T.....TTTTT....^^^^T",
-    "T^^^^.......#.......TTT......^^^T",
-    "T^^^..*.....#..*.......TT.....^^T",
-    "T^^....TT...#....TT...........^^T",
-    "T^.....TT...#....TT............^T",
-    "T...........#..................iT",
-    "T....~~~~~~~B~~~~~~~~~~........*T",
-    "T...~~~~~~~~B~~~~~~~~~~~~.......T",
-    "T....~~~~~~~B~~~~~~~~~~........*T",
-    "T...........#...................T",
-    "T.....TT....#....TT.........TT..T",
-    "T.....TT....#....TT.........TT..T",
-    "T...........#...................T",
-    "T*..........#.........*.........T",
-    "T....sss....#....sss............T",
-    "T...ssssss..#...ssssss.........OT",
-    "T....sss....#....sss............T",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    "TTTTTTTTTTT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT^^^^....T..T.....TTTTT....^^^^T......................................T",
+    "T^^^^.......#.......TTT......^^^T................^^^^^^^......^^^......T",
+    "T^^^..*.....#..*.......TT.....^^T.......T......^^^^^^^^^^^^^^^^^^^.....T",
+    "T^^....TT...#....TT...........^^T....TTTTTTT....^^^^^^^^^^^^^^^^^^^^^..T",
+    "T^.....TT...#....TT............^T...TTTTTTTTT..........^^^^^^^^^^^^^^^.T",
+    "T...........#..................iT..TTTTTTTTTT..........^^^^^^^^^^^^^^^.T",
+    "T....~~~~~~~B~~~~~~~~~~........*T...TTTTTTTTTT.........^^^^^^^^^^^^^^^^T",
+    "T...~~~~~~~~B~~~~~~~~~~~~.......T....TTTTTTT...........^.^^^^^^^^^^^^..T",
+    "T....~~~~~~~B~~~~~~~~~~........*T.........................^^^^^^^^^^^..T",
+    "T...........#########################.................sssss....^^^^^^..T",
+    "T.....TT....#....TT.........TT......#................sssssss....^^^^^^.T",
+    "T.....TT....#....TT.........TT......#.....TTTT.......sssss#s...^^^^^^^^T",
+    "T...........#...................T...#.....TTTTT.....ssssss#s..^^^^^^^^.T",
+    "T*..........#.........*.........T...#.....TTTTT......sssss#....^^^^^^^.T",
+    "T....sss....#....sss............T...#.....TTTTT...........#...^^^^^^^^.T",
+    "T...ssssss..#...ssssss.........OT...#.....TTTTT...........#....^^^^^^^.T",
+    "T....sss....#....sss............T...#.......T.............#....^^^^^^..T",
+    "TTTTTTTTTTTT#TTTTTTTTTTTTTTTTTTTT...#...............#######sss..^^^^...T",
+    "T........*.*#...........*...........#...~~~.........#..sssssss^^^^^*...T",
+    "T...........#...*.*.................#...~~~.........#.ssssssss^^^^^....T",
+    "T...........#....*..................#...~~~.....*...#..sssssss^^^^^^...T",
+    "T........*..#.......................#...~~~..*T.T...#...sssss^^^^^^^^*.T",
+    "T..*...*....#.......................#*...~~~TTTTTTTT#*.....^^^^^^^^^^..T",
+    "T...........#############################BBB#########....*.^^^^^^^^^^^.T",
+    "T................*...*............#......~~~TTTTTTTTTT.....^^^^^^^^^^..T",
+    "T*...........T...............*....#..**..~~~TTTTTTTTTT......^^^^^^^^^..T",
+    "T..*.....TTTTTTT..**.....*....*...#.......~~~TTTTTTTTT.......^^^^^^^^..T",
+    "T.......TTTTTTTTTWWWWWWWWW........#.......~~~TTTTTTTTT*...ssss^^^^^^^^.T",
+    "T..*...TTTTTTTTTTWfXfffXfW........#.......~~~TTTTTTTT.....sssss^^^^^^^^T",
+    "T......*TTTTTTTTTWfffffffW*.....**#...*...~~~..TTT........sssss.^.^^^^^T",
+    "T......TTTTTTTTTTWfffffffW.......*#........~~~.....*......ssssss..^^^^^T",
+    "T.......TTTTTTTTTWfffffffW........#*.......~~~............ssss...^^^^^^T",
+    "T.........TTTTTT.WWWWfWWWW#########.....*..~~~..................^^^^^^^T",
+    "T..........*T.............TTTTTTTTT.....*..~~~.*.....*..........^^^^^^^T",
+    "T...............~~~~~~.*TTTTTTTTTTTTT.......~~~......T.T..*......^^^^^^T",
+    "T...*..T......*~~~~~~~~TTTTTTTTTTTTTTT......~~~....TTTTTTTTT.....^^^^^^T",
+    "T....TTTTTT....~~~~~~~..TTTTTTTTTTTTT.......~~~...TTTTTTTTTTT*.*.^^^^^^T",
+    "T....TTTTTTT.....*~~.*...TTTTTTTTT.........*~~~..*TTTTTTTTTTT.....^^^^^T",
+    "T....TTTTTTT...................*.*...........~~~..TTTTTTTTTTT...*..^^^.T",
+    "T....TTTTTTT......*.....................*....~~~..*TTTTTTTTT...........T",
+    "T....TTTTTT..........*.....*..............*..~~~......TTTT.............T",
+    "T............................................~~~...*.............*.....T",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
   ],
   "entities": [
     {
@@ -120,6 +146,59 @@
         "look": "0",
         "facing": "1",
         "says": "Bound for Ashholt with a cart of salt and no cart. Wheel's in the ford back there, and I am not going in after it.|If you're walking east: the cave mouth by the dunes goes further in than it looks. I'd not sleep in it."
+      }
+    },
+    {
+      "type": "door",
+      "column": 31,
+      "row": 16,
+      "properties": {
+        "target": "assets/levels/kiln-1.json",
+        "spawn": "fromVale"
+      }
+    },
+    {
+      "type": "spawnPoint",
+      "column": 30,
+      "row": 16,
+      "properties": {
+        "name": "fromKiln"
+      }
+    },
+    {
+      "type": "sign",
+      "column": 29,
+      "row": 6,
+      "properties": {
+        "says": "ASHHOLT, north. THE DUNES, south-east - the cave there is closed by order of the Warden."
+      }
+    },
+    {
+      "type": "chest",
+      "column": 19,
+      "row": 29,
+      "properties": {
+        "item": "salve",
+        "count": "3"
+      }
+    },
+    {
+      "type": "chest",
+      "column": 23,
+      "row": 29,
+      "properties": {
+        "coin": "60"
+      }
+    },
+    {
+      "type": "npc",
+      "column": 22,
+      "row": 31,
+      "properties": {
+        "name": "A charcoal burner",
+        "look": "1",
+        "facing": "1",
+        "says": "Waystation's been empty since the ash. Take what's in the chests - nobody's coming back for it.|The cave by the dunes? Three floors down, the old hands said. Buy your salts before you go, not after."
       }
     }
   ]
